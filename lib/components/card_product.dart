@@ -1,23 +1,24 @@
 import 'package:kasirku/extentions/currency_extension.dart';
 import 'package:kasirku/models/product_model.dart';
+import 'package:kasirku/providers/cart_provider.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:kasirku/colors.dart';
 import 'package:kasirku/components/components.dart';
 import 'package:kasirku/pages/manage.dart';
+import 'package:provider/provider.dart';
 
-class CardProduct extends StatefulWidget {
-  const new({super.key, this.isProductPage = false, required this.data});
+class CardProduct extends StatelessWidget {
+  const new({
+    super.key,
+    this.isProductPage = false,
+    required this.data,
+    this.qty = 1,
+  });
 
   final bool isProductPage;
   final ProductModel data;
-
-  @override
-  State<CardProduct> createState() => _CardProductState();
-}
-
-class _CardProductState extends State<CardProduct> {
-  int qty = 0;
+  final double qty;
 
   @override
   Widget build(BuildContext context) {
@@ -41,23 +42,21 @@ class _CardProductState extends State<CardProduct> {
               ),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(10),
-                child: Image.network(widget.data.image, fit: BoxFit.cover),
+                child: Image.network(data.image, fit: BoxFit.cover),
               ),
             ),
           ),
           SizedBox(height: 4),
           RegularText(
-            text: widget.data.name,
+            text: data.name,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.start,
           ),
           SizedBox(height: 2),
-          SubtitleText(
-            text: '${widget.data.price.currency} / ${widget.data.unit}',
-          ),
+          SubtitleText(text: '${data.price.currency} / ${data.unit}'),
           SizedBox(height: 8),
-          widget.isProductPage
+          isProductPage
               ? SizedBox(
                   height: 32,
                   child: Row(
@@ -119,9 +118,7 @@ class _CardProductState extends State<CardProduct> {
                           ),
                         ),
                         onPressed: () {
-                          setState(() {
-                            qty = qty - 1;
-                          });
+                          context.read<CartProvider>().removeFromCart(data);
                         },
                         child: Icon(LucideIcons.minus),
                       ),
@@ -137,9 +134,7 @@ class _CardProductState extends State<CardProduct> {
                           ),
                         ),
                         onPressed: () {
-                          setState(() {
-                            qty = qty + 1;
-                          });
+                          context.read<CartProvider>().addToCart(data);
                         },
                         child: Icon(LucideIcons.plus),
                       ),
@@ -150,9 +145,7 @@ class _CardProductState extends State<CardProduct> {
                   height: 32,
                   child: ElevatedButton(
                     onPressed: () {
-                      setState(() {
-                        qty = qty + 1;
-                      });
+                      context.read<CartProvider>().addToCart(data);
                     },
                     style: ElevatedButton.styleFrom(
                       padding: EdgeInsets.zero,

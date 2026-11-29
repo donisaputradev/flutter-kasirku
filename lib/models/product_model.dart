@@ -5,6 +5,7 @@ class ProductModel {
     required this.name,
     required this.price,
     required this.unit,
+    this.qty = 0,
   });
 
   final String id;
@@ -12,4 +13,5 @@ class ProductModel {
   final String name;
   final double price;
   final String unit;
+  double qty;
 }
