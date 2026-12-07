@@ -9,7 +9,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  lucide_icons_flutter: ^4.0.1
+  lucide_icons_flutter: ^4.0.5
   intl: ^0.20.3
   material_ui: ^1.11.1
   provider: ^6.1.5+1

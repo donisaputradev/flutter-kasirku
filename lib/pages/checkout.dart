@@ -1,7 +1,10 @@
+import 'package:kasirku/extentions/currency_extension.dart';
+import 'package:kasirku/providers/cart_provider.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:kasirku/colors.dart';
 import 'package:kasirku/components/components.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:provider/provider.dart';
 
 part 'sections/item_checkout_section.dart';
 part 'sections/bottom_sheet_discount_section.dart';
@@ -12,6 +15,7 @@ class CheckoutPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cart = context.watch<CartProvider>();
     return Scaffold(
       appBar: AppBar(title: Text('Daftar Pesanan')),
       body: SingleChildScrollView(
@@ -50,9 +54,12 @@ class CheckoutPage extends StatelessWidget {
             Column(
               spacing: 8,
               children: [
-                _buildTile(title: 'Jumlah pesanan', value: '1'),
-                _buildTile(title: 'Subtotal', value: 'Rp 54.000'),
-                _buildTile(title: 'Pajak', value: 'Rp 0'),
+                _buildTile(title: 'Jumlah pesanan', value: '${cart.totalQty}'),
+                _buildTile(
+                  title: 'Subtotal',
+                  value: cart.subtotalPrice.currency,
+                ),
+                _buildTile(title: 'Pajak', value: cart.pajak.currency),
                 _buildTile(title: 'Diskon', value: 'Rp 0'),
               ],
             ),
@@ -62,7 +69,7 @@ class CheckoutPage extends StatelessWidget {
               spacing: 12,
               children: [
                 RegularText.semiBold('Estimasi Tagihan'),
-                RegularText.semiBold('Rp 54.000'),
+                RegularText.semiBold(cart.totalPrice.currency),
               ],
             ),
           ],
