@@ -13,7 +13,6 @@ class CardProduct extends StatelessWidget {
     super.key,
     this.isProductPage = false,
     required this.data,
-
     this.qty = 1,
   });
 
