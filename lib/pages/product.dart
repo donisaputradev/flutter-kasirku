@@ -1,3 +1,4 @@
+import 'package:kasirku/models/product_model.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:kasirku/components/components.dart';
 import 'package:kasirku/pages/manage.dart';
@@ -49,21 +50,30 @@ class _ProductPageState extends State<ProductPage> {
               icon: Icon(LucideIcons.search, size: 22),
             ),
           ),
-          // Expanded(
-          //   child: GridView.builder(
-          //     padding: const EdgeInsets.fromLTRB(24, 12, 24, 100),
-          //     itemCount: 7,
-          //     gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          //       crossAxisCount: 2,
-          //       mainAxisSpacing: 12,
-          //       crossAxisSpacing: 12,
-          //       childAspectRatio: 3 / 4,
-          //     ),
-          //     itemBuilder: (context, index) {
-          //       return CardProduct(isProductPage: true,);
-          //     },
-          //   ),
-          // ),
+          Expanded(
+            child: GridView.builder(
+              padding: const EdgeInsets.fromLTRB(24, 12, 24, 100),
+              itemCount: 7,
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                mainAxisSpacing: 12,
+                crossAxisSpacing: 12,
+                childAspectRatio: 3 / 4,
+              ),
+              itemBuilder: (context, index) {
+                return CardProduct(
+                  isProductPage: true,
+                  data: ProductModel(
+                    id: 'PRD-003',
+                    image: 'https://ui-avatars.com/api/?name=Buah+Mangga&background=random',
+                    name: 'Buah Mangga',
+                    price: 25000,
+                    unit: 'Kg',
+                  ),
+                );
+              },
+            ),
+          ),
         ],
       ),
     );

@@ -1,3 +1,4 @@
+import 'package:kasirku/hepers/database_helper.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:kasirku/pages/cashier.dart';
 import 'package:kasirku/pages/history.dart';
@@ -14,6 +15,19 @@ class MainPage extends StatefulWidget {
 
 class _MainPageState extends State<MainPage> {
   int currentIndex = 0;
+
+  @override
+  initState() {
+    super.initState();
+
+    _getProducts();
+  }
+
+  Future<void> _getProducts() async {
+    final data = await DatabaseHelper.instance.getProducts();
+
+    print(data);
+  }
 
   Widget get pages {
     switch (currentIndex) {

@@ -25,4 +25,24 @@ class ProductModel {
       qty: 1,
     );
   }
+
+  Map<String, dynamic> toMap() {
+    return {
+      'id': id,
+      'image': image,
+      'name': name,
+      'price': price,
+      'unit': unit,
+    };
+  }
+
+  ProductModel fromMap(Map<String, dynamic> json) {
+    return ProductModel(
+      id: json['id'],
+      image: json['image'],
+      name: json['name'],
+      price: json['price'],
+      unit: json['unit'],
+    );
+  }
 }
