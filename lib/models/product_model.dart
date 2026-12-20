@@ -2,14 +2,16 @@ import 'package:kasirku/models/cart_item_model.dart';
 
 class ProductModel {
   new({
-    required this.id,
-    required this.image,
+    this.id = 0,
+    this.productId = 'PRD-000',
+    this.image = '',
     required this.name,
     required this.price,
     required this.unit,
   });
 
-  final String id;
+  final int id;
+  final String productId;
   final String image;
   final String name;
   final double price;
@@ -18,6 +20,7 @@ class ProductModel {
   CartItemModel toCart() {
     return CartItemModel(
       id: id,
+      productId: productId,
       image: image,
       name: name,
       price: price,
@@ -28,7 +31,8 @@ class ProductModel {
 
   Map<String, dynamic> toMap() {
     return {
-      'id': id,
+      if (id != 0) 'id': id,
+      'product_id': id != 0 ? 'PRD-00$id' : productId,
       'image': image,
       'name': name,
       'price': price,
@@ -36,9 +40,10 @@ class ProductModel {
     };
   }
 
-  ProductModel fromMap(Map<String, dynamic> json) {
+  static ProductModel fromMap(Map<String, dynamic> json) {
     return ProductModel(
       id: json['id'],
+      productId: json['product_id'],
       image: json['image'],
       name: json['name'],
       price: json['price'],

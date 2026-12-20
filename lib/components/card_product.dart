@@ -1,3 +1,4 @@
+import 'package:kasirku/components/product_delete_confirm.dart';
 import 'package:kasirku/extentions/currency_extension.dart';
 import 'package:kasirku/models/product_model.dart';
 import 'package:kasirku/providers/cart_provider.dart';
@@ -14,11 +15,13 @@ class CardProduct extends StatelessWidget {
     this.isProductPage = false,
     required this.data,
     this.qty = 1,
+    required this.onRefresh,
   });
 
   final bool isProductPage;
   final ProductModel data;
   final double qty;
+  final VoidCallback onRefresh;
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +45,10 @@ class CardProduct extends StatelessWidget {
               ),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(10),
-                child: Image.network(data.image, fit: BoxFit.cover),
+                child: Image.network(
+                  'https://ui-avatars.com/api/?name=${data.name}&background=random',
+                  fit: BoxFit.cover,
+                ),
               ),
             ),
           ),
@@ -64,7 +70,17 @@ class CardProduct extends StatelessWidget {
                     children: [
                       Expanded(
                         child: ElevatedButton(
-                          onPressed: () {},
+                          onPressed: () async {
+                            await showModalBottomSheet(
+                              context: context,
+                              isScrollControlled: true,
+                              builder: (context) {
+                                return ProductDeleteConfirm(id: data.id);
+                              },
+                            );
+
+                            onRefresh.call();
+                          },
                           style: ElevatedButton.styleFrom(
                             padding: EdgeInsets.zero,
                             shape: RoundedRectangleBorder(
@@ -77,15 +93,17 @@ class CardProduct extends StatelessWidget {
                       ),
                       Expanded(
                         child: ElevatedButton(
-                          onPressed: () {
-                            Navigator.push(
+                          onPressed: () async {
+                            await Navigator.push(
                               context,
                               MaterialPageRoute(
                                 builder: (context) {
-                                  return ManagePage(produk: 'Buah Mangga');
+                                  return ManagePage(produk: data);
                                 },
                               ),
                             );
+
+                            onRefresh.call();
                           },
                           style: ElevatedButton.styleFrom(
                             padding: EdgeInsets.zero,

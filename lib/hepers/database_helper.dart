@@ -1,3 +1,4 @@
+import 'package:kasirku/models/product_model.dart';
 import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
 
@@ -26,6 +27,7 @@ class DatabaseHelper {
     await db.execute('''
       CREATE TABLE products (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
+        product_id TEXT NOT NULL,
         name TEXT NOT NULL,
         image TEXT,
         price REAL NOT NULL,
@@ -45,9 +47,40 @@ class DatabaseHelper {
     ''');
   }
 
-  Future<List> getProducts() async {
+  Future<int> createProduct(ProductModel product) async {
     final db = await database;
 
-    return db.query('transactions');
+    return await db.insert('products', product.toMap());
+  }
+
+  Future<List<ProductModel>> readProducts() async {
+    final db = await database;
+
+    final List<Map<String, dynamic>> items = await db.query(
+      'products',
+      orderBy: 'id DESC',
+    );
+
+    return List.generate(
+      items.length,
+      (index) => ProductModel.fromMap(items[index]),
+    );
+  }
+
+  Future<int> updateProduct(ProductModel product) async {
+    final db = await database;
+
+    return await db.update(
+      'products',
+      product.toMap(),
+      where: 'id = ?',
+      whereArgs: [product.id],
+    );
+  }
+
+  Future<int> deleteProduct(int id) async {
+    final db = await database;
+
+    return await db.delete('products', where: 'id = ?', whereArgs: [id]);
   }
 }

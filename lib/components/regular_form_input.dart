@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:kasirku/components/regular_text.dart';
 
@@ -14,6 +15,7 @@ class RegularFormInput extends StatelessWidget {
     this.maxLength,
     this.maxLines,
     this.minLines,
+    this.inputFormaters,
   });
 
   final TextEditingController controller;
@@ -26,6 +28,7 @@ class RegularFormInput extends StatelessWidget {
   final int? minLines;
   final int? maxLines;
   final int? maxLength;
+  final List<TextInputFormatter>? inputFormaters;
 
   @override
   Widget build(BuildContext context) {
@@ -43,6 +46,7 @@ class RegularFormInput extends StatelessWidget {
           minLines: minLines,
           maxLines: maxLines ?? 1,
           maxLength: maxLength,
+          inputFormatters: inputFormaters,
         ),
       ],
     );

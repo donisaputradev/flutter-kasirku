@@ -1,3 +1,4 @@
+import 'package:kasirku/hepers/database_helper.dart';
 import 'package:kasirku/models/product_model.dart';
 import 'package:kasirku/providers/cart_provider.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,21 +22,24 @@ class _CashierPageState extends State<CashierPage> {
 
   final List<ProductModel> products = [
     ProductModel(
-      id: 'PRD-001',
+      id: 1,
+      productId: 'PRD-001',
       image: 'https://ui-avatars.com/api/?name=Buah+Anggur&background=random',
       name: 'Buah Anggur',
       price: 5000,
       unit: 'Ons',
     ),
     ProductModel(
-      id: 'PRD-002',
+      id: 2,
+      productId: 'PRD-002',
       image: 'https://ui-avatars.com/api/?name=Buah+Rambutan&background=random',
       name: 'Buah Rambutan',
       price: 15000,
       unit: 'Kg',
     ),
     ProductModel(
-      id: 'PRD-003',
+      id: 3,
+      productId: 'PRD-003',
       image: 'https://ui-avatars.com/api/?name=Buah+Mangga&background=random',
       name: 'Buah Mangga',
       price: 25000,
@@ -75,20 +79,38 @@ class _CashierPageState extends State<CashierPage> {
             ),
           ),
           Expanded(
-            child: GridView.builder(
-              padding: const EdgeInsets.fromLTRB(24, 12, 24, 100),
-              itemCount: products.length,
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                mainAxisSpacing: 12,
-                crossAxisSpacing: 12,
-                childAspectRatio: 3 / 4,
-              ),
-              itemBuilder: (context, index) {
-                final product = products[index];
-                return CardProduct(
-                  data: product,
-                  qty: cart.productQty(product.id),
+            child: FutureBuilder(
+              future: DatabaseHelper.instance.readProducts(),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return Center(child: CircularProgressIndicator());
+                }
+                final products = snapshot.data ?? [];
+                if (products.isEmpty) {
+                  return Center(
+                    child: RegularText(
+                      text: 'Data tidak ditemukan.',
+                      textAlign: TextAlign.center,
+                    ),
+                  );
+                }
+                return GridView.builder(
+                  padding: const EdgeInsets.fromLTRB(24, 12, 24, 100),
+                  itemCount: products.length,
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    mainAxisSpacing: 12,
+                    crossAxisSpacing: 12,
+                    childAspectRatio: 3 / 4,
+                  ),
+                  itemBuilder: (context, index) {
+                    final product = products[index];
+                    return CardProduct(
+                      data: product,
+                      qty: cart.productQty(product.id),
+                      onRefresh: () {},
+                    );
+                  },
                 );
               },
             ),
