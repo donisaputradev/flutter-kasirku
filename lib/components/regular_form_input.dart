@@ -11,6 +11,7 @@ class RegularFormInput extends StatelessWidget {
     this.onChanged,
     this.keyboardType,
     this.icon,
+    this.suffixIcon,
     this.label = '',
     this.maxLength,
     this.maxLines,
@@ -24,6 +25,7 @@ class RegularFormInput extends StatelessWidget {
   final void Function(String)? onChanged;
   final TextInputType? keyboardType;
   final Widget? icon;
+  final Widget? suffixIcon;
   final String label;
   final int? minLines;
   final int? maxLines;
@@ -39,7 +41,11 @@ class RegularFormInput extends StatelessWidget {
         if (label.isNotEmpty) RegularText(text: label),
         TextFormField(
           controller: controller,
-          decoration: InputDecoration(hintText: hintText, prefixIcon: icon),
+          decoration: InputDecoration(
+            hintText: hintText,
+            prefixIcon: icon,
+            suffixIcon: suffixIcon,
+          ),
           validator: validator,
           onChanged: onChanged,
           keyboardType: keyboardType,

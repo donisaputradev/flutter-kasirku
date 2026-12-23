@@ -46,3 +46,10 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+.claude/
+.gemini/
+.trail/
+AGENTS.md
+GEMINI.md
+opencode.json
