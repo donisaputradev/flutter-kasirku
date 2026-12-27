@@ -1,7 +1,6 @@
 class CartItemModel {
   new({
     required this.id,
-    required this.productId,
     required this.image,
     required this.name,
     required this.price,
@@ -10,7 +9,6 @@ class CartItemModel {
   });
 
   final int id;
-  final String productId;
   final String image;
   final String name;
   final double price;

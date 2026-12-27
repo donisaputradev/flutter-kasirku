@@ -3,7 +3,6 @@ import 'package:kasirku/models/cart_item_model.dart';
 class ProductModel {
   new({
     this.id = 0,
-    this.productId = '',
     this.serverId,
     this.image = '',
     required this.name,
@@ -22,7 +21,6 @@ class ProductModel {
        updatedAt = updatedAt ?? DateTime.now();
 
   final int id;
-  final String productId;
   final String? serverId;
   final String image;
   final String name;
@@ -50,7 +48,6 @@ class ProductModel {
 
   ProductModel copyWith({
     int? id,
-    String? productId,
     String? serverId,
     String? image,
     String? name,
@@ -70,7 +67,6 @@ class ProductModel {
   }) {
     return ProductModel(
       id: id ?? this.id,
-      productId: productId ?? this.productId,
       serverId: serverId ?? this.serverId,
       image: image ?? this.image,
       name: name ?? this.name,
@@ -91,7 +87,6 @@ class ProductModel {
   CartItemModel toCart() {
     return CartItemModel(
       id: id,
-      productId: productId,
       image: displayImage,
       name: name,
       price: finalPrice,
@@ -104,7 +99,6 @@ class ProductModel {
   Map<String, dynamic> toMap() {
     return {
       if (id != 0) 'id': id,
-      'product_id': productId,
       'server_id': serverId,
       'name': name,
       'image': image,
@@ -126,7 +120,6 @@ class ProductModel {
   factory ProductModel.fromMap(Map<String, dynamic> map) {
     return ProductModel(
       id: (map['id'] as num?)?.toInt() ?? 0,
-      productId: (map['product_id'] as String?) ?? '',
       serverId: map['server_id'] as String?,
       image: (map['image'] as String?) ?? '',
       name: (map['name'] as String?) ?? '',
@@ -148,7 +141,6 @@ class ProductModel {
   Map<String, dynamic> toJson() {
     return {
       if (serverId != null) 'id': serverId,
-      'product_id': productId,
       'name': name,
       'image': image,
       'desc': desc,
@@ -167,7 +159,6 @@ class ProductModel {
   factory ProductModel.fromJson(Map<String, dynamic> json) {
     return ProductModel(
       serverId: json['id']?.toString() ?? json['server_id']?.toString(),
-      productId: (json['product_id'] as String?) ?? '',
       image: (json['image'] as String?) ?? '',
       name: (json['name'] as String?) ?? '',
       desc: (json['desc'] as String?) ?? '',

@@ -6,7 +6,7 @@ class DatabaseHelper {
   static final DatabaseHelper instance = DatabaseHelper._init();
   static Database? _database;
 
-  static const int _dbVersion = 2;
+  static const int _dbVersion = 3;
 
   DatabaseHelper._init();
 
@@ -34,7 +34,6 @@ class DatabaseHelper {
     await db.execute('''
       CREATE TABLE products (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
-        product_id TEXT NOT NULL,
         server_id TEXT,
         name TEXT NOT NULL,
         image TEXT,
@@ -92,6 +91,51 @@ class DatabaseHelper {
         'CREATE INDEX IF NOT EXISTS idx_products_deleted_at ON products (deleted_at)',
       );
     }
+
+    if (oldVersion < 3) {
+      await db.execute('''
+        CREATE TABLE products_new (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          server_id TEXT,
+          name TEXT NOT NULL,
+          image TEXT,
+          desc TEXT,
+          price REAL NOT NULL,
+          discount REAL DEFAULT 0,
+          sku TEXT NOT NULL,
+          unit TEXT NOT NULL,
+          stock REAL NOT NULL DEFAULT 0,
+          created_at TEXT NOT NULL,
+          updated_at TEXT NOT NULL,
+          deleted_at TEXT,
+          is_synced INTEGER NOT NULL DEFAULT 0,
+          sync_action TEXT
+        )
+      ''');
+
+      await db.execute('''
+        INSERT INTO products_new (
+          id, server_id, name, image, desc, price, discount, sku, unit, stock,
+          created_at, updated_at, deleted_at, is_synced, sync_action
+        )
+        SELECT
+          id, server_id, name, image, desc, price, discount, sku, unit, stock,
+          created_at, updated_at, deleted_at, is_synced, sync_action
+        FROM products
+      ''');
+
+      await db.execute('DROP TABLE products');
+      await db.execute('ALTER TABLE products_new RENAME TO products');
+      await db.execute(
+        'CREATE INDEX IF NOT EXISTS idx_products_name ON products (name)',
+      );
+      await db.execute(
+        'CREATE INDEX IF NOT EXISTS idx_products_sku ON products (sku)',
+      );
+      await db.execute(
+        'CREATE INDEX IF NOT EXISTS idx_products_deleted_at ON products (deleted_at)',
+      );
+    }
   }
 
   Future<int> createProduct(ProductModel product) async {
@@ -107,21 +151,12 @@ class DatabaseHelper {
 
     final id = await db.insert('products', toInsert.toMap());
 
-    // Pastikan product_id dan sku selalu terisi rapi jika belum disediakan
-    final generatedProductId = toInsert.productId.isNotEmpty
-        ? toInsert.productId
-        : 'PRD-${id.toString().padLeft(4, '0')}';
-    final generatedSku = toInsert.sku.isNotEmpty
-        ? toInsert.sku
-        : 'SKU-${id.toString().padLeft(4, '0')}';
-
-    if (toInsert.productId.isEmpty || toInsert.sku.isEmpty) {
+    // Pastikan sku selalu terisi rapi jika belum disediakan
+    if (toInsert.sku.isEmpty) {
+      final generatedSku = 'SKU-${id.toString().padLeft(4, '0')}';
       await db.update(
         'products',
-        {
-          'product_id': generatedProductId,
-          'sku': generatedSku,
-        },
+        {'sku': generatedSku},
         where: 'id = ?',
         whereArgs: [id],
       );
@@ -257,11 +292,13 @@ class DatabaseHelper {
     final db = await database;
     await db.transaction((txn) async {
       for (final product in serverProducts) {
+        final hasServerId =
+            product.serverId != null && product.serverId!.isNotEmpty;
         final existing = await txn.query(
           'products',
           columns: ['id'],
-          where: 'server_id = ? OR product_id = ?',
-          whereArgs: [product.serverId ?? '', product.productId],
+          where: hasServerId ? 'server_id = ?' : 'sku = ?',
+          whereArgs: [hasServerId ? product.serverId : product.sku],
           limit: 1,
         );
 
@@ -299,9 +336,8 @@ class DatabaseHelper {
 
     final keyword = '%$trimmed%';
     return (
-      where:
-          'deleted_at IS NULL AND (LOWER(name) LIKE ? OR LOWER(sku) LIKE ? OR LOWER(product_id) LIKE ?)',
-      whereArgs: [keyword, keyword, keyword],
+      where: 'deleted_at IS NULL AND (LOWER(name) LIKE ? OR LOWER(sku) LIKE ?)',
+      whereArgs: [keyword, keyword],
     );
   }
 }
