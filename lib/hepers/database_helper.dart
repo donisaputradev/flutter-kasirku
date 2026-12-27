@@ -93,7 +93,6 @@ class DatabaseHelper {
     final filter = _buildProductFilter(query);
     final offset = (page - 1) * limit;
 
-    // ULID urut berdasarkan waktu, jadi ORDER BY id DESC = terbaru lebih dulu
     final List<Map<String, dynamic>> items = await db.query(
       'products',
       where: filter.where,
