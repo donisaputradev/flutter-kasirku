@@ -3,10 +3,8 @@ import 'package:kasirku/models/product_model.dart';
 import 'package:kasirku/repositories/product_repository.dart';
 
 class ProductProvider with ChangeNotifier {
-  ProductProvider({
-    ProductRepository? repository,
-    this.pageSize = 10,
-  }) : _repository = repository ?? LocalProductRepository();
+  ProductProvider({ProductRepository? repository, this.pageSize = 10})
+    : _repository = repository ?? LocalProductRepository();
 
   final ProductRepository _repository;
   final int pageSize;
@@ -183,7 +181,7 @@ class ProductProvider with ChangeNotifier {
     }
   }
 
-  /// Helper untuk kebutuhan sinkronisasi dengan server di masa depan.
+  /// Helper untuk kebutuhan sinkronisasi dengan server.
   Future<List<ProductModel>> getUnsyncedProducts() {
     return _repository.getUnsyncedProducts();
   }
