@@ -39,8 +39,7 @@ class DatabaseHelper {
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL,
         deleted_at TEXT,
-        is_synced INTEGER NOT NULL DEFAULT 0,
-        sync_action TEXT
+        is_synced INTEGER NOT NULL DEFAULT 0
       )
     ''');
 
@@ -60,8 +59,7 @@ class DatabaseHelper {
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL,
         deleted_at TEXT,
-        is_synced INTEGER NOT NULL DEFAULT 0,
-        sync_action TEXT
+        is_synced INTEGER NOT NULL DEFAULT 0
       )
     ''');
   }
@@ -80,7 +78,6 @@ class DatabaseHelper {
       createdAt: now,
       updatedAt: now,
       isSynced: false,
-      syncAction: 'create',
     );
 
     await db.insert('products', toInsert.toMap());
@@ -123,11 +120,9 @@ class DatabaseHelper {
 
   Future<int> updateProduct(ProductModel product) async {
     final db = await database;
-    final isPendingCreate = !product.isSynced && product.syncAction == 'create';
     final updated = product.copyWith(
       updatedAt: DateTime.now(),
       isSynced: false,
-      syncAction: isPendingCreate ? 'create' : 'update',
     );
 
     return await db.update(
@@ -140,35 +135,11 @@ class DatabaseHelper {
 
   Future<int> deleteProduct(String id) async {
     final db = await database;
-
-    final rows = await db.query(
-      'products',
-      columns: ['id', 'is_synced', 'sync_action'],
-      where: 'id = ?',
-      whereArgs: [id],
-      limit: 1,
-    );
-
-    if (rows.isEmpty) return 0;
-
-    final isSynced = (rows.first['is_synced'] as num?)?.toInt() == 1;
-    final syncAction = rows.first['sync_action'] as String?;
-
-    // Jika data belum pernah dikirim ke server, hapus permanen dari lokal
-    if (!isSynced && syncAction == 'create') {
-      return await db.delete('products', where: 'id = ?', whereArgs: [id]);
-    }
-
-    // Jika sudah ada di server, soft delete agar penghapusan bisa disinkronkan
     final now = DateTime.now().toIso8601String();
+
     return await db.update(
       'products',
-      {
-        'deleted_at': now,
-        'updated_at': now,
-        'is_synced': 0,
-        'sync_action': 'delete',
-      },
+      {'deleted_at': now, 'updated_at': now, 'is_synced': 0},
       where: 'id = ?',
       whereArgs: [id],
     );
@@ -204,7 +175,7 @@ class DatabaseHelper {
 
     await db.update(
       'products',
-      {'is_synced': 1, 'sync_action': null},
+      {'is_synced': 1},
       where: 'id = ?',
       whereArgs: [id],
     );
@@ -226,10 +197,7 @@ class DatabaseHelper {
           continue;
         }
 
-        final syncedProduct = product.copyWith(
-          isSynced: true,
-          clearSyncAction: true,
-        );
+        final syncedProduct = product.copyWith(isSynced: true);
 
         await txn.insert(
           'products',

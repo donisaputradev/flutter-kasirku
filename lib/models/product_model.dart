@@ -16,7 +16,6 @@ class ProductModel {
     DateTime? updatedAt,
     this.deletedAt,
     this.isSynced = false,
-    this.syncAction,
   }) : id = (id != null && id.isNotEmpty) ? id : Ulid().toBase32(),
        createdAt = createdAt ?? DateTime.now(),
        updatedAt = updatedAt ?? DateTime.now();
@@ -35,7 +34,6 @@ class ProductModel {
   final DateTime updatedAt;
   final DateTime? deletedAt;
   final bool isSynced;
-  final String? syncAction;
 
   double get finalPrice {
     final value = price - discount;
@@ -61,8 +59,6 @@ class ProductModel {
     DateTime? updatedAt,
     DateTime? deletedAt,
     bool? isSynced,
-    String? syncAction,
-    bool clearSyncAction = false,
     bool clearDeletedAt = false,
   }) {
     return ProductModel(
@@ -79,7 +75,6 @@ class ProductModel {
       updatedAt: updatedAt ?? this.updatedAt,
       deletedAt: clearDeletedAt ? null : (deletedAt ?? this.deletedAt),
       isSynced: isSynced ?? this.isSynced,
-      syncAction: clearSyncAction ? null : (syncAction ?? this.syncAction),
     );
   }
 
@@ -110,7 +105,6 @@ class ProductModel {
       'updated_at': updatedAt.toIso8601String(),
       'deleted_at': deletedAt?.toIso8601String(),
       'is_synced': isSynced ? 1 : 0,
-      'sync_action': syncAction,
     };
   }
 
@@ -130,7 +124,6 @@ class ProductModel {
       updatedAt: _parseDateTime(map['updated_at']) ?? DateTime.now(),
       deletedAt: _parseDateTime(map['deleted_at']),
       isSynced: (map['is_synced'] as num?)?.toInt() == 1,
-      syncAction: map['sync_action'] as String?,
     );
   }
 
@@ -168,7 +161,6 @@ class ProductModel {
       updatedAt: _parseDateTime(json['updated_at']) ?? DateTime.now(),
       deletedAt: _parseDateTime(json['deleted_at']),
       isSynced: true,
-      syncAction: null,
     );
   }
 
