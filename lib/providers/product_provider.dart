@@ -3,7 +3,7 @@ import 'package:kasirku/models/product_model.dart';
 import 'package:kasirku/repositories/product_repository.dart';
 
 class ProductProvider with ChangeNotifier {
-  ProductProvider({ProductRepository? repository, this.pageSize = 10})
+  ProductProvider({ProductRepository? repository, this.pageSize = 4})
     : _repository = repository ?? LocalProductRepository();
 
   final ProductRepository _repository;

@@ -102,16 +102,16 @@ class _ManagePageState extends State<ManagePage> {
     if (success) {
       Navigator.pop(context, true);
     } else if (provider.errorMessage != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(provider.errorMessage!)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(provider.errorMessage!)));
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final isEdit = widget.produk != null;
-    final isSubmitting = context.watch<ProductProvider>().isSubmitting;
+    final cart = context.watch<ProductProvider>();
+    final isSubmitting = cart.isSubmitting;
 
     return Scaffold(
       appBar: AppBar(title: Text(isEdit ? 'Edit Produk' : 'Tambah Produk')),

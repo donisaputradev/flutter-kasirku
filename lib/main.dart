@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:kasirku/providers/cart_provider.dart';
 import 'package:kasirku/providers/product_provider.dart';
+import 'package:kasirku/providers/transaction_provider.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:kasirku/themes.dart';
 import 'package:provider/provider.dart';
@@ -21,6 +22,7 @@ void main() {
       providers: [
         ChangeNotifierProvider(create: (context) => CartProvider()),
         ChangeNotifierProvider(create: (context) => ProductProvider()),
+        ChangeNotifierProvider(create: (context) => TransactionProvider()),
       ],
       child: const MainApp(),
     ),

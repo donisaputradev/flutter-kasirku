@@ -85,6 +85,8 @@ class ProductModel {
       name: name,
       price: finalPrice,
       unit: unit,
+      sku: sku,
+      discount: discount,
       qty: 1,
     );
   }

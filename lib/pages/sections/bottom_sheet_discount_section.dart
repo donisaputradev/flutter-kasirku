@@ -13,9 +13,26 @@ class _BottomSheetDiscountSectionState
   final discountController = TextEditingController();
 
   @override
+  void initState() {
+    super.initState();
+    final current = context.read<CartProvider>().discountPercent;
+    if (current > 0) {
+      discountController.text = current == current.roundToDouble()
+          ? current.toInt().toString()
+          : current.toString();
+    }
+  }
+
+  @override
   void dispose() {
     discountController.dispose();
     super.dispose();
+  }
+
+  void _applyDiscount() {
+    final value = double.tryParse(discountController.text.trim()) ?? 0;
+    context.read<CartProvider>().setDiscountPercent(value);
+    Navigator.pop(context);
   }
 
   @override
@@ -23,21 +40,26 @@ class _BottomSheetDiscountSectionState
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: Container(
-        padding: EdgeInsets.all(24),
+        padding: const EdgeInsets.all(24),
         child: SafeArea(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 16,
             children: [
-              SubtitleText(text: 'Tentukan Nilai Diskon'),
+              const SubtitleText(text: 'Tentukan Nilai Diskon (%)'),
               RegularFormInput(
                 controller: discountController,
-                hintText: '15',
-                icon: Icon(LucideIcons.badgePercent),
-                keyboardType: TextInputType.numberWithOptions(decimal: true),
+                hintText: 'Contoh: 15 (0 untuk hapus)',
+                icon: const Icon(LucideIcons.badgePercent),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
               ),
-              ElevatedButton(onPressed: () {}, child: Text('Terapkan')),
+              ElevatedButton(
+                onPressed: _applyDiscount,
+                child: const Text('Terapkan'),
+              ),
             ],
           ),
         ),
