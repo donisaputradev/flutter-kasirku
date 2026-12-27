@@ -1,9 +1,9 @@
 import 'package:kasirku/models/cart_item_model.dart';
+import 'package:ulid/ulid.dart';
 
 class ProductModel {
   new({
-    this.id = 0,
-    this.serverId,
+    String? id,
     this.image = '',
     required this.name,
     this.desc = '',
@@ -17,11 +17,12 @@ class ProductModel {
     this.deletedAt,
     this.isSynced = false,
     this.syncAction,
-  }) : createdAt = createdAt ?? DateTime.now(),
+  }) : id = (id != null && id.isNotEmpty) ? id : Ulid().toBase32(),
+       createdAt = createdAt ?? DateTime.now(),
        updatedAt = updatedAt ?? DateTime.now();
 
-  final int id;
-  final String? serverId;
+  /// Primary key ULID (26 karakter) yang sama di database lokal dan server.
+  final String id;
   final String image;
   final String name;
   final String desc;
@@ -47,8 +48,7 @@ class ProductModel {
   }
 
   ProductModel copyWith({
-    int? id,
-    String? serverId,
+    String? id,
     String? image,
     String? name,
     String? desc,
@@ -67,7 +67,6 @@ class ProductModel {
   }) {
     return ProductModel(
       id: id ?? this.id,
-      serverId: serverId ?? this.serverId,
       image: image ?? this.image,
       name: name ?? this.name,
       desc: desc ?? this.desc,
@@ -98,8 +97,7 @@ class ProductModel {
   /// Mapping untuk penyimpanan database lokal (SQLite).
   Map<String, dynamic> toMap() {
     return {
-      if (id != 0) 'id': id,
-      'server_id': serverId,
+      'id': id,
       'name': name,
       'image': image,
       'desc': desc,
@@ -119,8 +117,7 @@ class ProductModel {
   /// Mapping dari row database lokal (SQLite).
   factory ProductModel.fromMap(Map<String, dynamic> map) {
     return ProductModel(
-      id: (map['id'] as num?)?.toInt() ?? 0,
-      serverId: map['server_id'] as String?,
+      id: map['id']?.toString(),
       image: (map['image'] as String?) ?? '',
       name: (map['name'] as String?) ?? '',
       desc: (map['desc'] as String?) ?? '',
@@ -140,7 +137,7 @@ class ProductModel {
   /// Mapping payload JSON untuk sinkronisasi ke server (REST API).
   Map<String, dynamic> toJson() {
     return {
-      if (serverId != null) 'id': serverId,
+      'id': id,
       'name': name,
       'image': image,
       'desc': desc,
@@ -158,7 +155,7 @@ class ProductModel {
   /// Mapping response JSON dari server (REST API).
   factory ProductModel.fromJson(Map<String, dynamic> json) {
     return ProductModel(
-      serverId: json['id']?.toString() ?? json['server_id']?.toString(),
+      id: json['id']?.toString(),
       image: (json['image'] as String?) ?? '',
       name: (json['name'] as String?) ?? '',
       desc: (json['desc'] as String?) ?? '',

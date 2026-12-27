@@ -8,7 +8,7 @@ class CartItemModel {
     required this.qty,
   });
 
-  final int id;
+  final String id;
   final String image;
   final String name;
   final double price;

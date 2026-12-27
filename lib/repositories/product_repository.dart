@@ -10,15 +10,15 @@ abstract class ProductRepository {
     int limit = 10,
   });
 
-  Future<int> createProduct(ProductModel product);
+  Future<String> createProduct(ProductModel product);
 
   Future<int> updateProduct(ProductModel product);
 
-  Future<int> deleteProduct(int id);
+  Future<int> deleteProduct(String id);
 
   Future<List<ProductModel>> getUnsyncedProducts();
 
-  Future<void> markAsSynced(int localId, {String? serverId});
+  Future<void> markAsSynced(String id);
 
   Future<void> syncFromServer(List<ProductModel> serverProducts);
 }
@@ -49,7 +49,7 @@ class LocalProductRepository implements ProductRepository {
   }
 
   @override
-  Future<int> createProduct(ProductModel product) {
+  Future<String> createProduct(ProductModel product) {
     return _db.createProduct(product);
   }
 
@@ -59,7 +59,7 @@ class LocalProductRepository implements ProductRepository {
   }
 
   @override
-  Future<int> deleteProduct(int id) {
+  Future<int> deleteProduct(String id) {
     return _db.deleteProduct(id);
   }
 
@@ -69,8 +69,8 @@ class LocalProductRepository implements ProductRepository {
   }
 
   @override
-  Future<void> markAsSynced(int localId, {String? serverId}) {
-    return _db.markProductSynced(localId, serverId: serverId);
+  Future<void> markAsSynced(String id) {
+    return _db.markProductSynced(id);
   }
 
   @override

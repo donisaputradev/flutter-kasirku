@@ -15,7 +15,7 @@ class CartProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  void incrementProduct(int id) {
+  void incrementProduct(String id) {
     final index = _items.indexWhere((item) => item.id == id);
 
     if (index >= 0) {
@@ -25,7 +25,7 @@ class CartProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  void removeFromCart(int id) {
+  void removeFromCart(String id) {
     final existingProduct = product(id);
 
     if (existingProduct != null && existingProduct.qty > 1) {
@@ -37,11 +37,11 @@ class CartProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  CartItemModel? product(int id) {
+  CartItemModel? product(String id) {
     return _items.where((item) => item.id == id).firstOrNull;
   }
 
-  double productQty(int id) {
+  double productQty(String id) {
     final existingProduct = product(id);
 
     if (existingProduct != null) {

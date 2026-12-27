@@ -162,7 +162,7 @@ class ProductProvider with ChangeNotifier {
     }
   }
 
-  Future<bool> deleteProduct(int id) async {
+  Future<bool> deleteProduct(String id) async {
     _isSubmitting = true;
     _errorMessage = null;
     notifyListeners();

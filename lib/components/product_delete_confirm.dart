@@ -6,7 +6,7 @@ import 'package:provider/provider.dart';
 class ProductDeleteConfirm extends StatefulWidget {
   const new({super.key, required this.id});
 
-  final int id;
+  final String id;
 
   @override
   State<ProductDeleteConfirm> createState() => _ProductDeleteConfirmState();
